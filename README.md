@@ -1,0 +1,47 @@
+# Skill Picker
+
+An Obsidian plugin that runs a [Claude Code](https://code.claude.com) skill on the note you have open.
+
+Choose **Run a skill on this note** and pick a skill. You find it in three places:
+
+- the sparkles button at the top right of a note
+- the right-click menu of a note, in the text, the file list, a tab or a link
+- the command palette, where you can also give it a hotkey
+
+The plugin types it into your Claude session with a link to the note, for example:
+
+```
+/challenge-idea [[My thought]]
+```
+
+It never presses Enter. You can add to the text first, and you decide when it is sent.
+
+## Where the text goes
+
+1. Into the most recently used session in [Claude Sidebar](https://github.com/derek-larson14), if that plugin is enabled. If it has no session open, it starts one.
+2. Otherwise into a new terminal window, through a `claude-cli://` link. Claude Code registers that link type the first time you send a prompt in an interactive session.
+
+Claude Sidebar has no public API. The plugin calls its `sendTextToTerminal` function, and uses the terminal if that function is missing or fails.
+
+## Which skills are listed
+
+Those in `.claude/skills` in the vault. The folder is read each time, so a new skill shows up by itself. Skills with `user-invocable: false` are left out, and so are personal skills and skills from Claude Code plugins.
+
+## Settings
+
+**Excluded folders**: notes in these folders are never sent. The default is `journal` and `private`.
+
+## Privacy
+
+The plugin makes no network requests. It passes on the skill's name and a link with the note's file name and first alias, not the note's text. What Claude reads after that is up to the skill and your Claude Code permissions.
+
+## Development
+
+```bash
+npm install
+npm run build
+npm run lint
+npm test
+```
+
+To install by hand, copy `main.js`, `manifest.json` and `styles.css` to `.obsidian/plugins/skill-picker/` in the vault.
