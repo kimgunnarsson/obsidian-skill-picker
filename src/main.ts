@@ -49,7 +49,7 @@ export default class SkillPickerPlugin extends Plugin {
 			new Notice(
 				file
 					? 'This note is in an excluded folder, and no skill is allowed there.'
-					: 'Open a note first, or choose skills that run without one in the settings.',
+					: 'Open a note first, or turn off “Requires note” for a skill in the settings.',
 			);
 			return;
 		}

@@ -17,8 +17,6 @@ export const DEFAULT_SETTINGS: SkillPickerSettings = {
 	withoutNote: [],
 };
 
-type SkillList = 'allowedOnExcluded' | 'withoutNote';
-
 export class SkillPickerSettingTab extends PluginSettingTab {
 	constructor(
 		app: App,
@@ -31,7 +29,7 @@ export class SkillPickerSettingTab extends PluginSettingTab {
 		this.containerEl.empty();
 		new Setting(this.containerEl)
 			.setName('Excluded folders')
-			.setDesc('Only the skills you allow below can run on notes in these folders. One folder per line.')
+			.setDesc('Skills cannot run on notes in these folders unless you allow it below. One folder per line.')
 			.addTextArea((area) =>
 				area
 					.setValue(this.plugin.settings.excludedFolders.join('\n'))
@@ -43,7 +41,7 @@ export class SkillPickerSettingTab extends PluginSettingTab {
 		new Setting(this.containerEl)
 			.setName('Skills')
 			.setDesc(
-				'Excluded folders: the skill can run on notes in those folders. No note needed: the skill can run with no note open, and is never given a link.',
+				'Turn off “Requires note” for a skill that works on its own. It can then run with no note open, and is never given a link to one.',
 			)
 			.setHeading();
 		void this.displaySkills(this.containerEl.createDiv());
@@ -58,33 +56,35 @@ export class SkillPickerSettingTab extends PluginSettingTab {
 		}
 		const table = el.createEl('table', { cls: 'skill-picker-table' });
 		const header = table.createTHead().insertRow();
-		for (const text of ['Skill', 'Excluded folders', 'No note needed']) {
+		for (const text of ['Skill', 'Requires note', 'Allow in excluded folders']) {
 			header.createEl('th', { text, attr: { scope: 'col' } });
 		}
 		const body = table.createTBody();
 		for (const { name } of skills) {
 			const row = body.insertRow();
 			row.createEl('th', { text: `/${name}`, attr: { scope: 'row' } });
-			const excluded = this.addSwitch(row.insertCell(), 'allowedOnExcluded', name);
-			// Without a note there is nothing to exclude, so the first switch has no effect.
-			excluded.setDisabled(this.plugin.settings.withoutNote.includes(name));
-			this.addSwitch(row.insertCell(), 'withoutNote', name, (on) => excluded.setDisabled(on));
+			const { settings } = this.plugin;
+			const requiresNote = new ToggleComponent(row.insertCell());
+			const allowExcluded = new ToggleComponent(row.insertCell());
+			// Without a note there is nothing to exclude, so the second switch has no effect.
+			requiresNote.setValue(!settings.withoutNote.includes(name)).onChange(async (on) => {
+				settings.withoutNote = withName(settings.withoutNote, name, !on);
+				allowExcluded.setDisabled(!on);
+				await this.plugin.saveData(settings);
+			});
+			allowExcluded
+				.setValue(settings.allowedOnExcluded.includes(name))
+				.setDisabled(settings.withoutNote.includes(name))
+				.onChange(async (on) => {
+					settings.allowedOnExcluded = withName(settings.allowedOnExcluded, name, on);
+					await this.plugin.saveData(settings);
+				});
 		}
 	}
+}
 
-	private addSwitch(
-		el: HTMLElement,
-		list: SkillList,
-		name: string,
-		onSwitch?: (on: boolean) => void,
-	): ToggleComponent {
-		return new ToggleComponent(el)
-			.setValue(this.plugin.settings[list].includes(name))
-			.onChange(async (on) => {
-				const others = this.plugin.settings[list].filter((other) => other !== name);
-				this.plugin.settings[list] = on ? [...others, name] : others;
-				onSwitch?.(on);
-				await this.plugin.saveData(this.plugin.settings);
-			});
-	}
+/** The names with this one added or left out. */
+function withName(names: string[], name: string, included: boolean): string[] {
+	const others = names.filter((other) => other !== name);
+	return included ? [...others, name] : others;
 }
