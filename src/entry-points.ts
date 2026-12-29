@@ -1,4 +1,4 @@
-import { MarkdownView, Menu, Notice, TAbstractFile, TFile } from 'obsidian';
+import { MarkdownView, Menu, TAbstractFile, TFile } from 'obsidian';
 import type SkillPickerPlugin from './main';
 
 const ICON = 'sparkles';
@@ -9,11 +9,8 @@ export function registerEntryPoints(plugin: SkillPickerPlugin): void {
 	const { workspace } = plugin.app;
 	registerHeaderButtons(plugin);
 
-	// The ribbon is always visible, so it can be selected with no note open.
-	plugin.addRibbonIcon(ICON, LABEL, () => {
-		const file = workspace.getActiveFile();
-		if (file) void plugin.pickSkill(file);
-		else new Notice('Open a note first.');
+	plugin.addRibbonIcon(ICON, 'Run a skill', () => {
+		void plugin.pickSkill(workspace.getActiveFile());
 	});
 
 	const addItem = (menu: Menu, file: TAbstractFile | null) => {

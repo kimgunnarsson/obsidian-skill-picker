@@ -5,10 +5,11 @@ export class SkillPicker extends FuzzySuggestModal<Skill> {
 	constructor(
 		app: App,
 		private readonly skills: Skill[],
+		placeholder: string,
 		private readonly onPick: (skill: Skill) => void,
 	) {
 		super(app);
-		this.setPlaceholder('Pick a skill to run on this note');
+		this.setPlaceholder(placeholder);
 	}
 
 	getItems(): Skill[] {

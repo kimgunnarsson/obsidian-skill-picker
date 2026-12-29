@@ -26,9 +26,10 @@ export function noteLink(linktext: string, alias?: string): string {
  * The text to type into the session. It goes to a terminal, where a line break
  * would send it and an escape would act as a key, so control characters go.
  */
-export function buildPrompt(skill: string, link: string): string {
+export function buildPrompt(skill: string, link?: string): string {
+	const text = link ? `/${skill} ${link} ` : `/${skill} `;
 	// eslint-disable-next-line no-control-regex -- control characters are what this removes
-	return `/${skill} ${link} `.replace(/[\u0000-\u001f\u007f-\u009f]+/g, ' ');
+	return text.replace(/[\u0000-\u001f\u007f-\u009f]+/g, ' ');
 }
 
 export function deepLink(cwd: string, prompt: string): string {

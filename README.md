@@ -2,7 +2,7 @@
 
 An Obsidian plugin that runs a [Claude Code](https://code.claude.com) skill on the note you have open.
 
-Choose **Run a skill on this note** and pick a skill. You find it in four places:
+Choose **Run a skill** and pick one. You find it in four places:
 
 - the sparkles button in the ribbon, on the left edge of the window
 - the sparkles button at the top right of a note
@@ -14,6 +14,8 @@ The plugin types it into your Claude session with a link to the note, for exampl
 ```
 /challenge-idea [[My thought]]
 ```
+
+Skills that don't need a note can run without one, see [Settings](#settings).
 
 It never presses Enter. You can add to the text first, and you decide when it is sent.
 
@@ -32,11 +34,13 @@ Those in `.claude/skills` in the vault. The folder is read each time, so a new s
 
 **Excluded folders**: only skills you allow can run on notes in these folders. The default is `journal` and `private`.
 
-**Allow on excluded folders**: a switch for each skill. All are off by default, so no skill runs on an excluded note until you turn it on. On such a note, the picker lists only the allowed skills.
+**Allow on excluded folders**: a switch for each skill. All are off by default, so no skill runs on an excluded note until you turn it on. On such a note, the picker lists only the allowed skills and those that run without a note.
+
+**Run without a note**: a switch for each skill, off by default. A skill that is on can run with no note open, from the ribbon or the command palette. It is typed without a link, even when a note is open.
 
 ## Privacy
 
-The plugin makes no network requests. It passes on the skill's name and a link with the note's file name and first alias, not the note's text. What Claude reads after that is up to the skill and your Claude Code permissions.
+The plugin makes no network requests. It passes on the skill's name and, unless the skill runs without a note, a link with the note's file name and first alias, not the note's text. What Claude reads after that is up to the skill and your Claude Code permissions.
 
 ## Development
 

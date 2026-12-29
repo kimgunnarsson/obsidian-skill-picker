@@ -29,6 +29,10 @@ it('never holds a character that sends or edits the prompt', () => {
 	expect(buildPrompt('lint-vault', '[[a|b\r\n\u001b[Ac]]')).toBe('/lint-vault [[a|b [Ac]] ');
 });
 
+it('leaves the link out for a skill that runs without a note', () => {
+	expect(buildPrompt('lint-vault')).toBe('/lint-vault ');
+});
+
 it('encodes the deep link', () => {
 	expect(deepLink('/my vault', '/lint-vault [[Å & b]] ')).toBe(
 		'claude-cli://open?cwd=%2Fmy%20vault&q=%2Flint-vault%20%5B%5B%C3%85%20%26%20b%5D%5D',

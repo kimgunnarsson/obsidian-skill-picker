@@ -18,18 +18,13 @@ export default class SkillPickerPlugin extends Plugin {
 		this.addSettingTab(new SkillPickerSettingTab(this.app, this));
 		this.addCommand({
 			id: 'run-skill',
-			name: 'Run a skill on this note',
-			checkCallback: (checking) => {
-				const file = this.app.workspace.getActiveFile();
-				if (!file) return false;
-				if (!checking) void this.pickSkill(file);
-				return true;
-			},
+			name: 'Run a skill',
+			callback: () => void this.pickSkill(this.app.workspace.getActiveFile()),
 		});
 		registerEntryPoints(this);
 	}
 
-	/** Whether any skill may run on the note. */
+	/** Whether any skill may be given the note. */
 	canRunOn(file: TFile): boolean {
 		return !this.isExcluded(file) || this.settings.allowedOnExcluded.length > 0;
 	}
@@ -38,22 +33,30 @@ export default class SkillPickerPlugin extends Plugin {
 		return isExcluded(file.path, this.settings.excludedFolders);
 	}
 
-	async pickSkill(file: TFile): Promise<void> {
+	/** Without a note, only the skills that do not need one are listed. */
+	async pickSkill(file: TFile | null): Promise<void> {
 		const skills = await loadSkills(this.app);
 		if (skills.length === 0) {
 			new Notice(`No skills found in ${SKILLS_FOLDER}.`);
 			return;
 		}
-		const { allowedOnExcluded } = this.settings;
-		const allowed = this.isExcluded(file)
-			? skills.filter(({ name }) => allowedOnExcluded.includes(name))
-			: skills;
+		const { allowedOnExcluded, withoutNote } = this.settings;
+		const allowed = skills.filter(({ name }) => {
+			if (withoutNote.includes(name)) return true;
+			return file !== null && (!this.isExcluded(file) || allowedOnExcluded.includes(name));
+		});
 		if (allowed.length === 0) {
-			new Notice('This note is in an excluded folder, and no skill is allowed there.');
+			new Notice(
+				file
+					? 'This note is in an excluded folder, and no skill is allowed there.'
+					: 'Open a note first, or choose skills that run without one in the settings.',
+			);
 			return;
 		}
-		new SkillPicker(this.app, allowed, (skill) => {
-			void sendPrompt(this.app, buildPrompt(skill.name, this.linkTo(file)));
+		const placeholder = file ? 'Pick a skill to run on this note' : 'Pick a skill to run';
+		new SkillPicker(this.app, allowed, placeholder, ({ name }) => {
+			const link = file && !withoutNote.includes(name) ? this.linkTo(file) : undefined;
+			void sendPrompt(this.app, buildPrompt(name, link));
 		}).open();
 	}
 
