@@ -1,6 +1,6 @@
 {
 	"name": "obsidian-skill-picker",
-	"version": "0.0.1",
+	"version": "0.1.0",
 	"description": "Run a Claude Code skill on the open note: pick one from a list and it is typed into your Claude session.",
 	"main": "main.js",
 	"type": "module",
