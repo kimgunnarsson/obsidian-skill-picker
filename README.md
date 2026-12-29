@@ -34,9 +34,10 @@ Those in `.claude/skills` in the vault. The folder is read each time, so a new s
 
 **Excluded folders**: only skills you allow can run on notes in these folders. The default is `journal` and `private`.
 
-**Allow on excluded folders**: a switch for each skill. All are off by default, so no skill runs on an excluded note until you turn it on. On such a note, the picker lists only the allowed skills and those that run without a note.
+**Skills**: one list with two switches for each skill, both off by default.
 
-**Run without a note**: a switch for each skill, off by default. A skill that is on can run with no note open, from the ribbon or the command palette. It is typed without a link, even when a note is open.
+- **Excluded folders**: the skill can run on notes in the excluded folders. On such a note, the picker lists only these skills and those that need no note.
+- **No note needed**: the skill can run with no note open, from the ribbon or the command palette. It is typed without a link, even when a note is open.
 
 ## Privacy
 

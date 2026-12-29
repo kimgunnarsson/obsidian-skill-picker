@@ -12,3 +12,34 @@
 	-webkit-box-orient: vertical;
 	-webkit-line-clamp: 2;
 }
+
+.skill-picker-table {
+	width: 100%;
+	border-collapse: collapse;
+}
+
+.skill-picker-table th,
+.skill-picker-table td {
+	padding: var(--size-4-2);
+	border-bottom: var(--border-width) solid var(--background-modifier-border);
+	font-weight: var(--font-normal);
+	text-align: center;
+	vertical-align: middle;
+}
+
+.skill-picker-table th:first-child {
+	text-align: start;
+}
+
+.skill-picker-table thead th {
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+}
+
+.skill-picker-table .checkbox-container {
+	display: inline-block;
+}
+
+.skill-picker-table .checkbox-container.is-disabled {
+	opacity: 0.4;
+}
