@@ -1,13 +1,17 @@
 import { App, PluginSettingTab, Setting } from 'obsidian';
 import type SkillPickerPlugin from './main';
 import { parseFolders } from './prompt';
+import { SKILLS_FOLDER, loadSkills } from './skills';
 
 export interface SkillPickerSettings {
 	excludedFolders: string[];
+	/** Names of the skills that may run on notes in excluded folders. */
+	allowedOnExcluded: string[];
 }
 
 export const DEFAULT_SETTINGS: SkillPickerSettings = {
 	excludedFolders: ['journal', 'private'],
+	allowedOnExcluded: [],
 };
 
 export class SkillPickerSettingTab extends PluginSettingTab {
@@ -22,7 +26,7 @@ export class SkillPickerSettingTab extends PluginSettingTab {
 		this.containerEl.empty();
 		new Setting(this.containerEl)
 			.setName('Excluded folders')
-			.setDesc('Notes in these folders are never sent. One folder per line.')
+			.setDesc('Only the skills you allow below can run on notes in these folders. One folder per line.')
 			.addTextArea((area) =>
 				area
 					.setValue(this.plugin.settings.excludedFolders.join('\n'))
@@ -31,5 +35,32 @@ export class SkillPickerSettingTab extends PluginSettingTab {
 						await this.plugin.saveData(this.plugin.settings);
 					}),
 			);
+		new Setting(this.containerEl)
+			.setName('Allow on excluded folders')
+			.setDesc('Turn on a skill to let it run on notes in the excluded folders.')
+			.setHeading();
+		void this.displaySkills(this.containerEl.createDiv());
+	}
+
+	/** Fills its own element, so a slow read cannot add to a page that was drawn again. */
+	private async displaySkills(el: HTMLElement): Promise<void> {
+		const skills = await loadSkills(this.app);
+		if (skills.length === 0) {
+			el.createEl('p', { text: `No skills found in ${SKILLS_FOLDER}.` });
+			return;
+		}
+		for (const { name } of skills) {
+			new Setting(el).setName(`/${name}`).addToggle((toggle) =>
+				toggle
+					.setValue(this.plugin.settings.allowedOnExcluded.includes(name))
+					.onChange(async (allowed) => {
+						const others = this.plugin.settings.allowedOnExcluded.filter(
+							(other) => other !== name,
+						);
+						this.plugin.settings.allowedOnExcluded = allowed ? [...others, name] : others;
+						await this.plugin.saveData(this.plugin.settings);
+					}),
+			);
+		}
 	}
 }

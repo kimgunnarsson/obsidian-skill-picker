@@ -29,21 +29,30 @@ export default class SkillPickerPlugin extends Plugin {
 		registerEntryPoints(this);
 	}
 
-	isExcluded(file: TFile): boolean {
+	/** Whether any skill may run on the note. */
+	canRunOn(file: TFile): boolean {
+		return !this.isExcluded(file) || this.settings.allowedOnExcluded.length > 0;
+	}
+
+	private isExcluded(file: TFile): boolean {
 		return isExcluded(file.path, this.settings.excludedFolders);
 	}
 
 	async pickSkill(file: TFile): Promise<void> {
-		if (this.isExcluded(file)) {
-			new Notice('This note is in an excluded folder, so it is not sent.');
-			return;
-		}
 		const skills = await loadSkills(this.app);
 		if (skills.length === 0) {
 			new Notice(`No skills found in ${SKILLS_FOLDER}.`);
 			return;
 		}
-		new SkillPicker(this.app, skills, (skill) => {
+		const { allowedOnExcluded } = this.settings;
+		const allowed = this.isExcluded(file)
+			? skills.filter(({ name }) => allowedOnExcluded.includes(name))
+			: skills;
+		if (allowed.length === 0) {
+			new Notice('This note is in an excluded folder, and no skill is allowed there.');
+			return;
+		}
+		new SkillPicker(this.app, allowed, (skill) => {
 			void sendPrompt(this.app, buildPrompt(skill.name, this.linkTo(file)));
 		}).open();
 	}

@@ -2,8 +2,9 @@
 
 An Obsidian plugin that runs a [Claude Code](https://code.claude.com) skill on the note you have open.
 
-Choose **Run a skill on this note** and pick a skill. You find it in three places:
+Choose **Run a skill on this note** and pick a skill. You find it in four places:
 
+- the sparkles button in the ribbon, on the left edge of the window
 - the sparkles button at the top right of a note
 - the right-click menu of a note, in the text, the file list, a tab or a link
 - the command palette, where you can also give it a hotkey
@@ -29,7 +30,9 @@ Those in `.claude/skills` in the vault. The folder is read each time, so a new s
 
 ## Settings
 
-**Excluded folders**: notes in these folders are never sent. The default is `journal` and `private`.
+**Excluded folders**: only skills you allow can run on notes in these folders. The default is `journal` and `private`.
+
+**Allow on excluded folders**: a switch for each skill. All are off by default, so no skill runs on an excluded note until you turn it on. On such a note, the picker lists only the allowed skills.
 
 ## Privacy
 
