@@ -9,12 +9,15 @@ export interface SkillPickerSettings {
 	allowedOnExcluded: string[];
 	/** Names of the skills that run on their own, and are never given a note. */
 	withoutNote: string[];
+	/** Names of the skills that are never shown in the picker. */
+	hidden: string[];
 }
 
 export const DEFAULT_SETTINGS: SkillPickerSettings = {
 	excludedFolders: ['journal', 'private'],
 	allowedOnExcluded: [],
 	withoutNote: [],
+	hidden: [],
 };
 
 export class SkillPickerSettingTab extends PluginSettingTab {
@@ -41,7 +44,7 @@ export class SkillPickerSettingTab extends PluginSettingTab {
 		new Setting(this.containerEl)
 			.setName('Skills')
 			.setDesc(
-				'Turn off “Requires note” for a skill that works on its own. It can then run with no note open, and is never given a link to one.',
+				'Turn off “Include” to keep a skill out of the picker. Turn off “Requires note” for a skill that works on its own. It can then run with no note open, and is never given a link to one.',
 			)
 			.setHeading();
 		void this.displaySkills(this.containerEl.createDiv());
@@ -56,30 +59,49 @@ export class SkillPickerSettingTab extends PluginSettingTab {
 		}
 		const table = el.createEl('table', { cls: 'skill-picker-table' });
 		const header = table.createTHead().insertRow();
-		for (const text of ['Skill', 'Requires note', 'Allow in excluded folders']) {
+		for (const text of ['Skill', 'Include', 'Requires note', 'Allow in excluded folders']) {
 			header.createEl('th', { text, attr: { scope: 'col' } });
 		}
 		const body = table.createTBody();
 		for (const { name } of skills) {
 			const row = body.insertRow();
 			row.createEl('th', { text: `/${name}`, attr: { scope: 'row' } });
-			const { settings } = this.plugin;
-			const requiresNote = new ToggleComponent(row.insertCell());
-			const allowExcluded = new ToggleComponent(row.insertCell());
-			// Without a note there is nothing to exclude, so the second switch has no effect.
-			requiresNote.setValue(!settings.withoutNote.includes(name)).onChange(async (on) => {
-				settings.withoutNote = withName(settings.withoutNote, name, !on);
-				allowExcluded.setDisabled(!on);
+			this.addSwitches(row, name);
+		}
+	}
+
+	/** A switch that has no effect is shown as a dash. */
+	private addSwitches(row: HTMLTableRowElement, name: string): void {
+		const { settings } = this.plugin;
+		const addSwitch = (value: boolean, onChange: (on: boolean) => void) => {
+			const cell = row.insertCell();
+			const toggle = new ToggleComponent(cell).setValue(value).onChange(async (on) => {
+				onChange(on);
+				update();
 				await this.plugin.saveData(settings);
 			});
-			allowExcluded
-				.setValue(settings.allowedOnExcluded.includes(name))
-				.setDisabled(settings.withoutNote.includes(name))
-				.onChange(async (on) => {
-					settings.allowedOnExcluded = withName(settings.allowedOnExcluded, name, on);
-					await this.plugin.saveData(settings);
-				});
-		}
+			const dash = cell.createSpan({ cls: 'skill-picker-dash', text: '–' });
+			return (used: boolean) => {
+				toggle.toggleEl.toggle(used);
+				dash.toggle(!used);
+			};
+		};
+		addSwitch(!settings.hidden.includes(name), (on) => {
+			settings.hidden = withName(settings.hidden, name, !on);
+		});
+		const useRequiresNote = addSwitch(!settings.withoutNote.includes(name), (on) => {
+			settings.withoutNote = withName(settings.withoutNote, name, !on);
+		});
+		const useAllowExcluded = addSwitch(settings.allowedOnExcluded.includes(name), (on) => {
+			settings.allowedOnExcluded = withName(settings.allowedOnExcluded, name, on);
+		});
+		const update = () => {
+			const included = !settings.hidden.includes(name);
+			useRequiresNote(included);
+			// Without a note there is nothing to exclude.
+			useAllowExcluded(included && !settings.withoutNote.includes(name));
+		};
+		update();
 	}
 }
 

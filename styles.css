@@ -40,6 +40,6 @@
 	display: inline-block;
 }
 
-.skill-picker-table .checkbox-container.is-disabled {
-	opacity: 0.4;
+.skill-picker-dash {
+	color: var(--text-faint);
 }

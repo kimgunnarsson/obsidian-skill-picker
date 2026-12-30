@@ -26,7 +26,8 @@ export default class SkillPickerPlugin extends Plugin {
 
 	/** Whether any skill may be given the note. */
 	canRunOn(file: TFile): boolean {
-		return !this.isExcluded(file) || this.settings.allowedOnExcluded.length > 0;
+		const { allowedOnExcluded, hidden } = this.settings;
+		return !this.isExcluded(file) || allowedOnExcluded.some((name) => !hidden.includes(name));
 	}
 
 	private isExcluded(file: TFile): boolean {
@@ -40,8 +41,13 @@ export default class SkillPickerPlugin extends Plugin {
 			new Notice(`No skills found in ${SKILLS_FOLDER}.`);
 			return;
 		}
-		const { allowedOnExcluded, withoutNote } = this.settings;
-		const allowed = skills.filter(({ name }) => {
+		const { allowedOnExcluded, withoutNote, hidden } = this.settings;
+		const included = skills.filter(({ name }) => !hidden.includes(name));
+		if (included.length === 0) {
+			new Notice('No skills are included. Turn one on in the settings.');
+			return;
+		}
+		const allowed = included.filter(({ name }) => {
 			if (withoutNote.includes(name)) return true;
 			return file !== null && (!this.isExcluded(file) || allowedOnExcluded.includes(name));
 		});
